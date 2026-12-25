@@ -12,7 +12,20 @@
 #include "PluginEditor.hpp"
 #endif
 #include "state/state_schema.hpp"
+#include <cmath>
 #include <type_traits>
+
+namespace {
+    // A damaged state may hold "nan", which passes through every range: the default takes its place
+    void replaceNaNsWithDefaults(juce::ValueTree state, const juce::AudioProcessorValueTreeState& parameters) {
+        for (auto child : state) {
+            const auto* parameter = parameters.getParameter(child.getProperty("id").toString());
+            if (parameter != nullptr && std::isnan(static_cast<double>(child.getProperty("value")))) {
+                child.setProperty("value", parameter->convertFrom0to1(parameter->getDefaultValue()), nullptr);
+            }
+        }
+    }
+}
 
 //==============================================================================
 PluginProcessor::PluginProcessor() :
@@ -220,6 +233,8 @@ void PluginProcessor::setStateInformation(const void* data, const int size_in_by
         if (!parameter_state.isValid() || !non_automatable_state.isValid()) {
             return;
         }
+        replaceNaNsWithDefaults(parameter_state, parameters_);
+        replaceNaNsWithDefaults(non_automatable_state, na_parameters_);
         parameters_.replaceState(parameter_state);
         na_parameters_.replaceState(non_automatable_state);
     }

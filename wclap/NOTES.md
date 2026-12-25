@@ -44,8 +44,8 @@ Not tested: the page in a native host, long sessions, touch.
 - `PluginProcessor`: no editor with `ZLSPLITTER_HEADLESS`. `module.wasm` plays and has no editor, `ui.wasm` holds a second processor
   that is only edited and shown.
 - `controller`: the latency is known after `prepare()`. The original reported 0 until the first block.
-- `controller_attach.cpp`: values that aren't finite, from a damaged state, are ignored. They silenced the original for good, or put
-  such samples into its outputs.
+- `PluginProcessor`, `controller_attach.cpp`: a `nan` in a damaged state is replaced by the parameter's default, and values that aren't
+  finite never reach the filters. They silenced the original for good, or put such samples into its outputs.
 - `top_panel`: the menu of the split type lost a choice now and then, when the display was updated before the choice had arrived.
 - `worker_thread.hpp`, `curve_panel`: the thread that calculates the curves runs from the message loop with `ZLSPLITTER_NO_THREADS`.
 - `logo_panel.cpp`: the name in place of the logos with `ZLSPLITTER_TEXT_LOGO`.
