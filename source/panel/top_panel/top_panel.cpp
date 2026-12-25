@@ -68,6 +68,7 @@ namespace zlpanel {
             const auto index = split_type_box_.getBox().getSelectedItemIndex();
             if (index < 0) { return; }
             const auto split_type = index == 0 ? zlp::PSplitType::kNone : index - 1;
+            c_split_type_ = split_type; // so that the next refresh notices when the host sets the old one again
             auto* parameter = p_ref_.parameters_.getParameter(zlp::PSplitType::kID);
             const auto value = parameter->convertTo0to1(static_cast<float>(split_type));
             if (std::abs(value - parameter->getValue()) <= 1e-6f) { return; }
