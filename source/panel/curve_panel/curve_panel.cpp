@@ -12,7 +12,7 @@
 namespace zlpanel {
     CurvePanel::CurvePanel(PluginProcessor& p, zlgui::UIState& base,
                            multilingual::TooltipHelper& tooltip_helper) :
-        Thread("curve_panel"), p_ref_(p), base_(base),
+        WorkerThread("curve_panel"), p_ref_(p), base_(base),
         split_type_ref_(*p.parameters_.getRawParameterValue(zlp::PSplitType::kID)),
         analyzer_show_ref_(*p.na_parameters_.getRawParameterValue(zlstate::PAnalyzerShow::kID)),
         fft_panel_(p, base),
@@ -52,30 +52,22 @@ namespace zlpanel {
         wav_panel_.setBounds(bound);
     }
 
-    void CurvePanel::run() {
+    void CurvePanel::runOnce() {
         juce::ScopedNoDenormals no_denormals;
-        while (!threadShouldExit()) {
-            const auto flag = wait(-1);
-            juce::ignoreUnused(flag);
-            if (threadShouldExit()) { return; }
-            const auto c_analyzer_show = analyzer_show_ref_.load(std::memory_order::relaxed);
-            const auto analyzer_type = static_cast<int>(std::round(c_analyzer_show));
-            if (analyzer_type != analyzer_type_) {
-                analyzer_type_ = analyzer_type;
-                fft_panel_.reset();
-                mag_panel_.reset();
-                wav_panel_.reset();
-            }
-            if (c_analyzer_show < .5f) {
-                fft_panel_.run();
-            } else if (c_analyzer_show < 1.5f) {
-                mag_panel_.run(next_time_stamp_.load(std::memory_order::relaxed));
-            } else {
-                wav_panel_.run(next_time_stamp_.load(std::memory_order::relaxed));
-            }
-            if (threadShouldExit()) {
-                return;
-            }
+        const auto c_analyzer_show = analyzer_show_ref_.load(std::memory_order::relaxed);
+        const auto analyzer_type = static_cast<int>(std::round(c_analyzer_show));
+        if (analyzer_type != analyzer_type_) {
+            analyzer_type_ = analyzer_type;
+            fft_panel_.reset();
+            mag_panel_.reset();
+            wav_panel_.reset();
+        }
+        if (c_analyzer_show < .5f) {
+            fft_panel_.run();
+        } else if (c_analyzer_show < 1.5f) {
+            mag_panel_.run(next_time_stamp_.load(std::memory_order::relaxed));
+        } else {
+            wav_panel_.run(next_time_stamp_.load(std::memory_order::relaxed));
         }
     }
 

@@ -171,6 +171,8 @@ namespace zlp {
 
         bool updateParameters();
 
+        void updateLatency();
+
         void checkUpdateLatency();
 
         void handleAsyncUpdate() override;

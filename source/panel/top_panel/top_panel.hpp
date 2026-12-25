@@ -35,6 +35,7 @@ namespace zlpanel {
         PluginProcessor& p_ref_;
         zlgui::UIState &base_;
         std::atomic<float>& split_type_ref_;
+        int c_split_type_{-1};
         zlgui::attachment::ComponentUpdater updater_;
 
         LogoPanel logo_panel_;

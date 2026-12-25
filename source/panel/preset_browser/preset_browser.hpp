@@ -122,6 +122,12 @@ namespace zlpanel {
 
         void revealFolder();
 
+#if ZLSPLITTER_IMPORT_PRESETS
+        std::unique_ptr<juce::FileChooser> chooser_;
+
+        void importPresets();
+#endif
+
         JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PresetBrowser)
     };
 }

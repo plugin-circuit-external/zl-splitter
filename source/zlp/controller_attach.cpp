@@ -9,6 +9,8 @@
 
 #include "controller_attach.hpp"
 
+#include <cmath>
+
 namespace zlp {
     template <typename FloatType>
     ControllerAttach<FloatType>::ControllerAttach(juce::AudioProcessor& processor,
@@ -31,6 +33,9 @@ namespace zlp {
 
     template <typename FloatType>
     void ControllerAttach<FloatType>::parameterChanged(const juce::String& parameter_ID, const float new_value) {
+        if (!std::isfinite(new_value)) {
+            return; // from a damaged state: the filters would never recover from it
+        }
         if (parameter_ID == zlp::PSplitType::kID) {
             controller_ref_.setSplitType(static_cast<zlp::PSplitType::SplitType>(std::round(new_value)));
         } else if (parameter_ID == zlp::PMix::kID) {

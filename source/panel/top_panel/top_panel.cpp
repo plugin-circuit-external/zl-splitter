@@ -141,7 +141,11 @@ namespace zlpanel {
     void TopPanel::repaintCallBackSlow() {
         updater_.updateComponents();
         const auto split_type = static_cast<int>(std::round(split_type_ref_.load(std::memory_order::relaxed)));
-        split_type_box_.getBox().setSelectedItemIndex((split_type + 1) % 6, juce::dontSendNotification);
+        // only a new value, as the user's choice reaches the parameter a message later
+        if (split_type != c_split_type_) {
+            c_split_type_ = split_type;
+            split_type_box_.getBox().setSelectedItemIndex((split_type + 1) % 6, juce::dontSendNotification);
+        }
 
         top_legend_panel_.repaintCallBackSlow();
         top_choice_panel_.repaintCallBackSlow();

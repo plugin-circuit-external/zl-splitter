@@ -14,6 +14,7 @@
 #include "../../PluginProcessor.hpp"
 #include "../../gui/gui.hpp"
 #include "../multilingual/tooltip_helper.hpp"
+#include "../../chore/thread/worker_thread.hpp"
 
 #include "fft_panel/fft_panel.hpp"
 #include "mag_panel/mag_panel.hpp"
@@ -21,7 +22,7 @@
 
 namespace zlpanel {
     class CurvePanel final : public juce::Component,
-                             private juce::Thread {
+                             private zlchore::thread::WorkerThread {
     public:
         explicit CurvePanel(PluginProcessor &p, zlgui::UIState &base,
                             multilingual::TooltipHelper &tooltip_helper);
@@ -54,6 +55,6 @@ namespace zlpanel {
         MagPanel mag_panel_;
         WavPanel wav_panel_;
 
-        void run() override;
+        void runOnce() override;
     };
 }

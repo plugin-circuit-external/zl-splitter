@@ -8,7 +8,9 @@
 // You should have received a copy of the GNU Affero General Public License along with ZLSplitter. If not, see <https://www.gnu.org/licenses/>.
 
 #include "PluginProcessor.hpp"
+#if !ZLSPLITTER_HEADLESS
 #include "PluginEditor.hpp"
+#endif
 #include "state/state_schema.hpp"
 #include <type_traits>
 
@@ -185,11 +187,19 @@ void PluginProcessor::processBlockInternal(juce::AudioBuffer<FloatType>& buffer)
 
 //==============================================================================
 bool PluginProcessor::hasEditor() const {
+#if ZLSPLITTER_HEADLESS
+    return false;
+#else
     return true;
+#endif
 }
 
 juce::AudioProcessorEditor* PluginProcessor::createEditor() {
+#if ZLSPLITTER_HEADLESS
+    return nullptr;
+#else
     return new PluginEditor(*this);
+#endif
 }
 
 //==============================================================================

@@ -36,6 +36,12 @@ namespace zlp {
         const auto max_latency = std::max(lh_fir_splitter_.getMaxLatency(), ts_splitter_[0].getTSLatency());
         bypass_delay_.prepare(sample_rate, max_num_samples, 2,
                               static_cast<FloatType>(max_latency + 1) / static_cast<FloatType>(sample_rate));
+        // report the latency now, for hosts which ask before the first block
+        if (c_split_type_ == zlp::PSplitType::kLHigh && c_use_fir_) {
+            lh_fir_splitter_.prepareBuffer();
+        }
+        updateLatency();
+        handleAsyncUpdate();
         to_update_config_.signal();
         to_update_.signal();
     }
@@ -144,14 +150,7 @@ namespace zlp {
         }
         }
         if (update_latency) {
-            int latency = 0;
-            if (c_split_type_ == zlp::PSplitType::kLHigh && c_use_fir_) {
-                latency = lh_fir_splitter_.getLatency();
-            } else if (c_split_type_ == zlp::PSplitType::kTSteady) {
-                latency = ts_splitter_[0].getTSLatency();
-            }
-            latency_.store(latency, std::memory_order::relaxed);
-            checkUpdateLatency();
+            updateLatency();
         }
     }
 
@@ -211,6 +210,18 @@ namespace zlp {
             return;
         }
         bypass_delay_.process(in_buffer, num_samples);
+    }
+
+    template <typename FloatType>
+    void Controller<FloatType>::updateLatency() {
+        int latency = 0;
+        if (c_split_type_ == zlp::PSplitType::kLHigh && c_use_fir_) {
+            latency = lh_fir_splitter_.getLatency();
+        } else if (c_split_type_ == zlp::PSplitType::kTSteady) {
+            latency = ts_splitter_[0].getTSLatency();
+        }
+        latency_.store(latency, std::memory_order::relaxed);
+        checkUpdateLatency();
     }
 
     template <typename FloatType>
